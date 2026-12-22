@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#090d19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>VIZOR — Сканер автомобилей</title>
+<link rel="icon" href="icon-neon.png">
+<link rel="apple-touch-icon" href="icon-neon.png">
+<link rel="manifest" href="app.webmanifest">
+<style id="lockStyle">
+*{box-sizing:border-box}
+:root{background:#090c17;color:#fbfdff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;-webkit-font-smoothing:antialiased}
+body,h1,p,figure{margin:0}
+button,input{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;border:none;background:none;min-width:0}
+button{cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.985)}
+button:focus-visible{outline:2px solid #fc9bcf;outline-offset:3px}
+.entry{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;isolation:isolate;position:relative}
+.mark{display:flex;align-items:center;font:italic 1000 22px/1 Arial,sans-serif;letter-spacing:.015em;-webkit-text-stroke:.6px white;gap:10px;text-shadow:0 2px 20px #0006}
+.mark svg{width:37px;height:24px;filter:drop-shadow(0 1px 9px #67f0ff52)}
+header{position:absolute;top:max(26px,calc(env(safe-area-inset-top) + 10px));left:6.5%;right:6.5%;display:flex;align-items:center;justify-content:space-between}
+svg.line{stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px}
+figure{position:absolute;inset:0 0 auto;height:100%;z-index:-1;overflow:hidden}
+figure:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#040921ab 0%,transparent 25%,transparent 65%,#090c17 100%)}
+figure img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.scene{position:relative;min-height:210px;flex:1}
+.scene figure{height:114%}
+.tag{font-weight:550;font-size:12px;line-height:20px;letter-spacing:.015em;display:flex;align-items:center;gap:7px;color:#e3e5fb}
+.tag svg.line{color:#8cf0fe;width:15px;height:15px}
+.access{width:min(100%,500px);margin:0 auto;padding:10px 6.5vw max(25px,calc(env(safe-area-inset-bottom) + 14px))}
+h1{font-size:clamp(29px,7vw,39px);line-height:1.12;letter-spacing:-.043em;font-weight:710;text-wrap:balance}
+p{font-size:15px;color:#b8bfd3;line-height:1.45;margin:10px 0 24px;text-wrap:pretty}
+.input{padding-left:17px;display:flex;align-items:center;gap:12px;border:1px solid #ffffff36;border-radius:17px;background:#a5c9f611;transition:border-color .15s,box-shadow .15s;color:#b4bfd7}
+.input:focus-within{border-color:#82ebfa;box-shadow:0 0 0 3px #82ebfa18}
+.input input{line-height:24px;flex:1;height:55px;outline:none;padding:0;border-radius:0;font:500 17px/1.2 -apple-system,system-ui,sans-serif;color:white}
+.input input::placeholder{color:#a1acc3;font-size:16px}
+.input button{display:grid;place-items:center;padding:0 15px;height:52px}
+#eye[aria-pressed=false] .strike{display:none}
+#enter{background:linear-gradient(112deg,#93f8fb 3%,#93dafa 50%,#d1b3fa 100%);height:56px;display:flex;justify-content:center;align-items:center;gap:11px;width:100%;border-radius:17px;font-size:17px;letter-spacing:-.018em;font-weight:680;color:#090d1a;box-shadow:0 9px 36px #61d3ff18;margin-top:12px}
+#enter:disabled{opacity:.68}
+#enter svg{stroke-width:2}
+#msg{text-align:center;min-height:38px;display:grid;place-content:center;font-size:13px;font-weight:500;line-height:1.4;padding-top:10px;color:#c2d0e7}
+#msg.bad{color:#ff97ad}
+.input:has([aria-invalid=true]){border-color:#ff97ad}
+.privacy{font-size:13px;letter-spacing:-.01em;line-height:1.48;color:#a6aec4;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.privacy svg.line{color:#8cdde7;width:17px;height:17px;flex:none}
+@media (max-width:365px),(max-height:690px){h1{font-size:26px}p{margin:8px 0 18px;font-size:14px}.access{padding-bottom:max(16px,env(safe-area-inset-bottom))}#msg{min-height:33px}.privacy{font-size:12px}}
+@media(min-width:640px) and (orientation:portrait){.access{padding-inline:26px;padding-bottom:8svh}}
+@media(min-aspect-ratio:1/1) and (min-width:640px){
+  .entry{justify-content:center;min-height:max(100svh,490px)}
+  .scene{position:absolute;inset:0;z-index:-1}.scene figure{height:100%}
+  figure img{width:100%;object-position:50% 55%;transform:translateX(-22%) scale(1.11)}
+  figure:after{background:linear-gradient(90deg,transparent 35%,#090c1799 50%,#090c17 64%),linear-gradient(180deg,#080b2199,transparent 35%,transparent 68%,#060715aa)}
+  header{top:6%;left:5%;right:5%}
+  .access{margin:0 0 0 auto;padding:42px 0 0;width:min(36vw,410px);margin-right:max(5%,calc(21vw - 205px))}
+  h1{font-size:clamp(25px,3vw,40px)}
+}
+@media (max-height:500px) and (min-width:640px){.entry{min-height:385px}.access{width:41vw;padding-top:48px}header{top:16px}#msg{min-height:29px}.input input,#enter,.input button{height:46px}}
+</style>
+</head>
+<body>
+<main class="entry">
+  <div class="scene">
+    <figure><picture><source media="(min-aspect-ratio:1/1) and (min-width:640px)" srcset="vista.png"><img alt="" src="sample.png" fetchpriority="high"></picture></figure>
+    <header>
+      <div class="mark"><svg aria-hidden="true" viewBox="0 0 58 34"><defs><linearGradient id="logo" x2="95%" y2="62%"><stop stop-color="#fff"/><stop offset="1" stop-color="#72f1ff"/></linearGradient></defs><path fill="url(#logo)" d="M0 0h15l9.5 19.5L40 0h17L28 34H18Z"/><path fill="#ff78bd" d="M32 34 50 13h7L39 34Z"/></svg>VIZOR</div>
+      <div class="tag"><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Частный доступ</div>
+    </header>
+  </div>
+  <section class="access">
+    <h1>Сканер автомобилей</h1>
+    <p>Введите пароль, чтобы определить марку и модель по снимку.</p>
+    <form id="unlock" autocomplete="off">
+      <div class="input">
+        <svg class="line" aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="14" r="5.5"/><path d="m12 10 8-8m-3 3 3 3m-6 0 2 2"/></svg>
+        <input id="pass" type="password" aria-label="Пароль" placeholder="Пароль" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" enterkeyhint="go" maxlength="80" aria-describedby="msg" required>
+        <button id="eye" type="button" aria-pressed="false" aria-label="Показать пароль"><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M3 3l18 18"/></svg></button>
+      </div>
+      <button id="enter" type="submit" disabled><span>Открыть сканер</span><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <div id="msg" role="status" aria-live="polite"><noscript>Включите JavaScript в Safari для входа.</noscript></div>
+    </form>
+    <div class="privacy"><svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 4 8 8 10 4-2 8-5 8-10V5Z"/><path d="m9 12 2 2 4-4"/></svg>Снимки обрабатываются на устройстве</div>
+  </section>
+</main>
+<script type="module" src="entry.js"></script>
+</body>
+</html>
